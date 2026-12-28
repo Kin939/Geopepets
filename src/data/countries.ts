@@ -1,6 +1,7 @@
 import rawCountries from 'world-countries';
 import type { Country } from '../types';
 import { CAPITALS_RU } from './capitalsRu';
+import { CAPITAL_COORDS } from './capitalsCoords';
 
 /** Special territories included alongside the 193 UN members (196 total). */
 const INCLUDED_NON_INDEPENDENT = new Set(['VAT', 'PSE', 'TWN']);
@@ -23,6 +24,8 @@ export const COUNTRIES: Country[] = rawCountries
       region: c.region || 'Other',
       flag: c.flag || '',
       latlng: [c.latlng?.[0] ?? 0, c.latlng?.[1] ?? 0] as [number, number],
+      capitalCoords:
+        CAPITAL_COORDS[c.cca3] ?? ([c.latlng?.[0] ?? 0, c.latlng?.[1] ?? 0] as [number, number]),
     };
   })
   .sort((a, b) => a.nameRu.localeCompare(b.nameRu, 'ru'));

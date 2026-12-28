@@ -30,6 +30,7 @@ export function QuizScreen({
   const [selectedCapitalCca3, setSelectedCapitalCca3] = useState<string | null>(null);
 
   const current = questions[index];
+  const isPinMode = mode === 'capital-pin';
   const isLocationStep = mode === 'location' && clickedCca3 === null;
   const isAnswered = selectedCapitalCca3 !== null;
   const isLast = index === questions.length - 1;
@@ -124,13 +125,14 @@ export function QuizScreen({
   const mapCorrectCca3 =
     mode === 'location' && clickedCca3 !== null
       ? country.cca3
-      : mode === 'capital' && isAnswered
+      : (mode === 'capital' || isPinMode) && isAnswered
         ? country.cca3
         : undefined;
   const mapWrongCca3 =
     mode === 'location' && clickedCca3 !== null && clickedCca3 !== country.cca3
       ? clickedCca3
       : undefined;
+  const pinFocusPoints = isPinMode ? options.map((o) => o.capitalCoords) : undefined;
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
@@ -167,7 +169,7 @@ export function QuizScreen({
       {/* Main layout: map + question panel */}
       <div className="grid flex-1 gap-4 lg:grid-cols-[1.45fr_1fr]">
         {/* Map */}
-        <div className="h-[320px] sm:h-[400px] lg:h-[500px]">
+        <div className="h-[340px] sm:h-[420px] lg:h-[520px]">
           <WorldMap
             geoData={geoData}
             theme={theme}
@@ -176,7 +178,12 @@ export function QuizScreen({
             wrongCca3={mapWrongCca3}
             interactive={isLocationStep}
             focusTarget={mode === 'capital' || clickedCca3 !== null}
+            focusPoints={pinFocusPoints}
+            capitalPinOptions={isPinMode ? options : undefined}
+            selectedPinCca3={isPinMode ? selectedCapitalCca3 : undefined}
+            correctPinCca3={isPinMode ? country.cca3 : undefined}
             onCountryClick={handleLocationClick}
+            onCapitalPinClick={handleSelectCapital}
           />
         </div>
 
@@ -184,11 +191,15 @@ export function QuizScreen({
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-              {mode === 'capital' ? 'Угадай столицу' : 'Угадай расположение'}
+              {mode === 'capital'
+                ? 'Угадай столицу'
+                : isPinMode
+                  ? 'Точка столицы'
+                  : 'Угадай расположение'}
             </div>
 
             <h2 className="mt-2 flex items-center gap-2.5 text-2xl font-bold text-slate-900 dark:text-white">
-              {mode === 'location' && (
+              {(mode === 'location' || isPinMode) && (
                 <span aria-hidden="true" className="text-2xl">
                   {country.flag}
                 </span>
@@ -198,7 +209,9 @@ export function QuizScreen({
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               {isLocationStep
                 ? 'Найдите и нажмите на эту страну на карте.'
-                : 'Выберите правильную столицу (клавиши 1–4):'}
+                : isPinMode
+                  ? 'Нажмите на правильную точку столицы на карте (или выберите номер 1–4):'
+                  : 'Выберите правильную столицу (клавиши 1–4):'}
             </p>
 
             {/* Feedback after map click in location mode */}
@@ -242,13 +255,19 @@ export function QuizScreen({
                       type="button"
                       disabled={isAnswered}
                       onClick={() => handleSelectCapital(opt.cca3)}
-                      aria-label={`Вариант ${i + 1}: ${opt.capitalRu}`}
+                      aria-label={
+                        isPinMode && !isAnswered
+                          ? `Точка ${i + 1}`
+                          : `Вариант ${i + 1}: ${opt.capitalRu}`
+                      }
                       className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-left font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-default ${btnStyle}`}
                     >
                       <kbd className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-200">
                         {i + 1}
                       </kbd>
-                      <span className="flex-1">{opt.capitalRu}</span>
+                      <span className="flex-1">
+                        {isPinMode && !isAnswered ? `Точка ${i + 1}` : opt.capitalRu}
+                      </span>
                       {isAnswered && isCorrect && (
                         <span aria-hidden="true" className="text-emerald-600 dark:text-emerald-400">
                           ✓
