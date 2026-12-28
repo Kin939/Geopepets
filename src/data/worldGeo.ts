@@ -49,6 +49,40 @@ export function resolveCca3(f: Feature<Geometry, { name?: string }>): string | u
   return undefined;
 }
 
+/**
+ * Unwrap antimeridian-crossing rings (e.g. Russia, Fiji, USA/Aleutians) so
+ * consecutive longitudes never jump by >180°, eliminating horizontal SVG stripes.
+ */
+function unwrapRing(ring: number[][]): number[][] {
+  if (ring.length === 0) return ring;
+  const out: number[][] = [[ring[0][0], ring[0][1]]];
+  for (let i = 1; i < ring.length; i += 1) {
+    let lon = ring[i][0];
+    const lat = ring[i][1];
+    const prevLon = out[i - 1][0];
+    while (lon - prevLon > 180) lon -= 360;
+    while (lon - prevLon < -180) lon += 360;
+    out.push([lon, lat]);
+  }
+  return out;
+}
+
+function fixAntimeridian(geometry: Geometry): Geometry {
+  if (geometry.type === 'Polygon') {
+    return {
+      ...geometry,
+      coordinates: geometry.coordinates.map(unwrapRing),
+    };
+  }
+  if (geometry.type === 'MultiPolygon') {
+    return {
+      ...geometry,
+      coordinates: geometry.coordinates.map((poly) => poly.map(unwrapRing)),
+    };
+  }
+  return geometry;
+}
+
 export function loadWorldGeoJson(): Promise<WorldFeatureCollection> {
   if (cachedPromise) return cachedPromise;
 
@@ -62,6 +96,7 @@ export function loadWorldGeoJson(): Promise<WorldFeatureCollection> {
       const hasTuvalu = geo.features.some((f) => String(f.id).padStart(3, '0') === '798');
       const features: CountryFeature[] = geo.features.map((f) => ({
         ...f,
+        geometry: fixAntimeridian(f.geometry),
         properties: {
           ...f.properties,
           cca3: resolveCca3(f),
