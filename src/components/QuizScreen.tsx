@@ -3,6 +3,7 @@ import type { QuestionResult, QuizMode, QuizQuestion } from '../types';
 import type { WorldFeatureCollection } from '../data/worldGeo';
 import type { Theme } from '../hooks/useTheme';
 import { COUNTRY_BY_CCA3 } from '../data/countries';
+import { getCountryFacts } from '../data/countryFacts';
 import { WorldMap } from './WorldMap';
 
 interface QuizScreenProps {
@@ -116,6 +117,7 @@ export function QuizScreen({
   if (!current) return null;
 
   const { country, options } = current;
+  const facts = getCountryFacts(country);
   const locationWasCorrect =
     mode === 'location' && clickedCca3 !== null && clickedCca3 === country.cca3;
   const clickedCountry = clickedCca3 ? COUNTRY_BY_CCA3.get(clickedCca3) : undefined;
@@ -289,6 +291,20 @@ export function QuizScreen({
               <p className="mt-4 rounded-xl bg-slate-100 px-3.5 py-2.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                 ℹ️ {country.capitalNote}
               </p>
+            )}
+
+            {/* Two facts after answer: worst & most famous */}
+            {isAnswered && (
+              <div className="mt-4 space-y-2.5 text-xs leading-relaxed">
+                <div className="rounded-xl border border-rose-200/80 bg-rose-50/70 p-3 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200">
+                  <div className="mb-0.5 font-semibold">⚠️ Самый мрачный факт</div>
+                  <p>{facts.worst}</p>
+                </div>
+                <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3 text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
+                  <div className="mb-0.5 font-semibold">⭐ Самый известный факт</div>
+                  <p>{facts.famous}</p>
+                </div>
+              </div>
             )}
           </div>
 
