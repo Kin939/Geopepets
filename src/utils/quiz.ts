@@ -12,25 +12,8 @@ export function shuffle<T>(items: T[]): T[] {
 }
 
 export function buildOptions(target: Country, allCountries: Country[], count = 4): Country[] {
-  const sameRegion = allCountries.filter(
-    (c) => c.cca3 !== target.cca3 && c.region === target.region
-  );
-  const otherRegion = allCountries.filter(
-    (c) => c.cca3 !== target.cca3 && c.region !== target.region
-  );
-
-  const distractors: Country[] = [];
-  for (const candidate of shuffle(sameRegion)) {
-    if (distractors.length >= Math.min(2, count - 1)) break;
-    distractors.push(candidate);
-  }
-  for (const candidate of shuffle([...otherRegion, ...sameRegion])) {
-    if (distractors.length >= count - 1) break;
-    if (!distractors.some((d) => d.cca3 === candidate.cca3)) {
-      distractors.push(candidate);
-    }
-  }
-
+  const pool = shuffle(allCountries.filter((c) => c.cca3 !== target.cca3));
+  const distractors: Country[] = pool.slice(0, count - 1);
   return shuffle([target, ...distractors]);
 }
 
