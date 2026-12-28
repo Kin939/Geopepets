@@ -296,8 +296,8 @@ export function QuizScreen({
             {/* Two facts after answer: worst & most famous */}
             {isAnswered && (
               <div className="mt-4 space-y-2.5 text-xs leading-relaxed">
-                <div className="rounded-xl border border-rose-200/80 bg-rose-50/70 p-3 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200">
-                  <div className="mb-0.5 font-semibold">⚠️ Самый мрачный факт</div>
+                <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+                  <div className="mb-0.5 font-semibold">🤫 О чём обычно не рассказывают</div>
                   <p>{facts.worst}</p>
                 </div>
                 <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3 text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
