@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { CircleMarker, GeoJSON, MapContainer, Marker, Tooltip, useMap } from 'react-leaflet';
+import { CircleMarker, GeoJSON, MapContainer, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import type { Layer, PathOptions } from 'leaflet';
 import type { Feature, Geometry } from 'geojson';
@@ -272,20 +272,6 @@ export function WorldMap({
 
   const isPinAnswered = Boolean(selectedPinCca3);
 
-  const countryLabelIcons = useMemo(() => {
-    if (!capitalPinOptions) return [];
-    return COUNTRIES.map((c) => ({
-      cca3: c.cca3,
-      position: c.latlng,
-      icon: L.divIcon({
-        className: 'country-label-icon',
-        html: `<span class="country-label">${c.nameRu}</span>`,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0],
-      }),
-    }));
-  }, [capitalPinOptions]);
-
   return (
     <div
       className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800"
@@ -351,18 +337,6 @@ export function WorldMap({
             interactive={false}
           />
         )}
-
-        {/* Country name labels on territories during 'capital-pin' mode */}
-        {capitalPinOptions &&
-          countryLabelIcons.map((lbl) => (
-            <Marker
-              key={`lbl-${lbl.cca3}`}
-              position={lbl.position}
-              icon={lbl.icon}
-              interactive={false}
-              zIndexOffset={-100}
-            />
-          ))}
 
         {/* 4 clickable capital pins for 'capital-pin' mode */}
         {capitalPinOptions &&
