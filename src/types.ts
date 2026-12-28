@@ -1,4 +1,4 @@
-export type QuizMode = 'capital' | 'location';
+export type QuizMode = 'capital' | 'location' | 'capital-pin';
 
 export type Screen = 'home' | 'quiz' | 'summary';
 
@@ -13,6 +13,7 @@ export interface Country {
   region: string;
   flag: string;
   latlng: [number, number];
+  capitalCoords: [number, number];
 }
 
 export interface QuizQuestion {

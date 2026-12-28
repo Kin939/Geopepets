@@ -41,7 +41,7 @@ export function HomeScreen({
       <div
         role="radiogroup"
         aria-label="Выберите режим игры"
-        className="mt-10 grid gap-4 sm:grid-cols-2"
+        className="mt-10 grid gap-4 sm:grid-cols-3"
       >
         <button
           type="button"
@@ -104,6 +104,38 @@ export function HomeScreen({
           <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             Называется страна — найдите её и кликните на карте (с масштабированием и
             перетаскиванием), затем выберите правильную столицу.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          role="radio"
+          aria-checked={mode === 'capital-pin'}
+          onClick={() => onModeChange('capital-pin')}
+          className={`group rounded-2xl border-2 p-6 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 ${
+            mode === 'capital-pin'
+              ? 'border-blue-600 bg-blue-50/70 shadow-sm dark:border-blue-500 dark:bg-blue-950/40'
+              : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-2xl" aria-hidden="true">
+              🎯
+            </span>
+            <span
+              className={`h-5 w-5 rounded-full border-2 transition ${
+                mode === 'capital-pin'
+                  ? 'border-blue-600 bg-blue-600 shadow-inner dark:border-blue-400 dark:bg-blue-400'
+                  : 'border-slate-300 dark:border-slate-600'
+              }`}
+            />
+          </div>
+          <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+            Точка столицы
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            На карте появляются 4 точки столиц (1–4). Выберите точку, соответствующую
+            столице указанной страны.
           </p>
         </button>
       </div>
